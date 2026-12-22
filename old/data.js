@@ -1,0 +1,20 @@
+const items = [
+    { id: 1, name: "Ноутбук", category: "Электроника", price: 85000,
+      description: "14-дюймовый ноутбук для учёбы и работы." },
+    { id: 2, name: "Футболка", category: "Одежда", price: 1500,
+      description: "Хлопковая футболка, размеры S–XL." },
+    { id: 3, name: "Чайник", category: "Дом", price: 2800,
+      description: "Электрический чайник на 1,7 литра." },
+    { id: 4, name: "Телефон", category: "Электроника", price: 35000,
+      description: "Смартфон с экраном 6,1 дюйма." },
+    { id: 5, name: "Куртка", category: "Одежда", price: 6200,
+      description: "Демисезонная куртка с капюшоном." },
+    { id: 6, name: "Настольная лампа", category: "Дом", price: 3900,
+      description: "Лампа с регулировкой яркости." },
+    { id: 7, name: "Наушники", category: "Электроника", price: 4500,
+      description: "Беспроводные наушники, до 20 часов работы." },
+    { id: 8, name: "Джинсы", category: "Одежда", price: 3200,
+      description: "Прямые джинсы, размеры 28–36." },
+    { id: 9, name: "Кружка", category: "Дом", price: 650,
+      description: "Керамическая кружка на 350 мл." }
+];
