@@ -1,9 +1,14 @@
-# Online Shopping — Frontend v7.0 (ТЗ №7: ES-модули)
+# Полка — Online Shopping. Frontend v7.0 (ТЗ №7: ES-модули)
 
 Учебный интернет-магазин на чистых HTML/CSS/JS: каталог, корзина, личный кабинет, банк
 (Debit/Credit), оформление и оплата заказов, учебная админ-панель и аналитика продаж.
 Все данные хранятся в `localStorage` браузера. Приложение разделено на нативные ES-модули
 в папке `js/`, точка входа одна — `js/main.js`.
+
+Оформление и поведение интерфейса — «Полка» (как в ТЗ №6): шапка с поиском, промо-слайдер,
+карточки товаров с фотографиями (`products.png`) и кнопкой «В корзину», диалог товара,
+тост-уведомления, корзина с фото, пустые состояния. Разметка — `index.html`, стили — `style.css`,
+спрайт товаров — `products.png`.
 
 ## Запуск
 
@@ -58,14 +63,14 @@ python3 -m http.server 8000
 | `js/format.js` | Форматтеры текста (цена, дата, средний чек, названия статусов) | `priceText`, `formatOrderDate`, `formatAverage`, `fulfillmentTitle`, `bankTypeTitle` |
 | `js/storage.js` | Единственное место работы с `localStorage` и JSON | `READ_ACCESS_ERROR`, `WRITE_ERROR`, `readKey`, `writeKey` |
 | `js/store.js` | Единственное состояние приложения, загрузка и подтверждённая запись | `loadCatalog`, `loadOrderAdmin`, `loadCart`, `loadProfile`, `loadOrders`, `loadBank`, `commitProfile`, `commitCart`, `commitOrders`, `commitCatalog`, `commitOrderAdmin`, `commitBank`, `getProfile`, `getIsLoggedIn`, `getIsAdmin`, `canUseAdmin`, `getCart`, `getOrders`, `getOrdersError`, `getCatalog`, `getCatalogError`, `getOrderAdmin`, `getOrderAdminError`, `getBank`, `getBankError`, `getStorageError`, `getCatalogFilters`, `getSelectedId`, `getEditingProductId`, `getActiveAdminTab`, `setLoggedIn`, `setAdmin`, `setCatalogFilters`, `setSelectedId`, `setEditingProductId`, `setActiveAdminTab`, `setStorageError` |
-| `js/catalog.js` | Товары и категории в памяти, фильтры/поиск/сортировка, выбор товара, view-данные каталога | `findProduct`, `findActiveProduct`, `getActiveProducts`, `categoryExists`, `countProductsInCategory`, `cartHasProduct`, `orderNumbersWithProduct`, `ensureCategoryFilter`, `applyFilters`, `resetFilters`, `setSort`, `getByCategory`, `filterBySearch`, `filterByPrice`, `sortList`, `getVisibleItems`, `selectProduct`, `clearSelection`, `checkSelection`, `getCategoryFiltersView`, `getCatalogView`, `getDetailsView`, `copyCatalog` |
-| `js/cart.js` | Корзина: позиции, количество, сумма по текущему каталогу | `findPosition`, `addPosition`, `changeQuantity`, `removePosition`, `clearCart`, `buildCartView` |
+| `js/catalog.js` | Товары и категории в памяти, фильтры/поиск/сортировка, выбор товара, view-данные каталога | `findProduct`, `findActiveProduct`, `getActiveProducts`, `categoryExists`, `countProductsInCategory`, `cartHasProduct`, `orderNumbersWithProduct`, `ensureCategoryFilter`, `applyFilters`, `resetFilters`, `setSort`, `getByCategory`, `filterBySearch`, `filterByPrice`, `sortList`, `getVisibleItems`, `selectProduct`, `clearSelection`, `checkSelection`, `getCategoryFiltersView`, `getCatalogView`, `getDetailsView`, `getPromoView`, `copyCatalog` |
+| `js/cart.js` | Корзина: позиции, количество, сумма по текущему каталогу, `empty`/`loggedIn` для вида | `findPosition`, `addPosition`, `changeQuantity`, `removePosition`, `clearCart`, `buildCartView` |
 | `js/account.js` | Учебный профиль: регистрация, вход, выход, счётчики | `register`, `login`, `logout`, `countProfileOrders`, `buildAccountView` |
-| `js/orders.js` | Оформление заказа, история, снимок позиций и сумм | `nextOrderId`, `findOrderById`, `findUnavailableCartProduct`, `getHistoryOrders`, `prepareCheckout`, `createOrder`, `buildCheckoutView` |
+| `js/orders.js` | Оформление заказа (гость → вход → продолжение), история, снимок позиций и сумм | `nextOrderId`, `findOrderById`, `findUnavailableCartProduct`, `getHistoryOrders`, `prepareCheckout`, `createOrder`, `buildCheckoutView` |
 | `js/bank.js` | Debit/Credit: пополнение, перевод, погашение, оплата заказа, признак оплаты | `isPaymentOperation`, `isOrderPaid`, `getOrderStatus`, `topUpDebit`, `transferCreditToDebit`, `repayDebitToCredit`, `payOrder`, `buildBankView` |
 | `js/admin.js` | Допуск в админ-режим, CRUD товаров и категорий, стадии заказов, view-данные админки | `canUseAdmin`, `enterAdminMode`, `resetAdminMode`, `getOrderStage`, `copyOrderAdminList`, `changeOrderStage`, `buildCategorySelectView`, `buildProductFormView`, `selectProductForEdit`, `readProductForm`, `submitProductForm`, `toggleProductArchive`, `deleteProduct`, `addCategory`, `renameCategory`, `deleteCategory`, `buildAdminView`, `buildAdminProductsView`, `buildAdminCategoriesView`, `buildAdminOrdersView` |
 | `js/analytics.js` | Аналитика продаж по оплаченным заказам и топ-5 товаров | `calculateAnalytics`, `buildAnalytics` |
-| `js/ui.js` | Весь DOM: ссылки, отрисовка view-объектов, сообщения, чтение полей; доменные операции не вызывает | `showView`, `showAdminTab`, `setMessage`, `showAdminMessage`, `showStorageError`, `showHistoryMessage`, `hideHistoryMessage`, `readInput`, `setInput`, `resetForm`, `resetFilterInputs`, `setSortButtons`, `getCheckedPayment`, `getOrderFilters`, `getProductCategoryValue`, `isViewVisible`, `drawCategoryFilters`, `drawCatalog`, `drawDetails`, `drawCart`, `drawAccount`, `updateAuthStatus`, `drawHistory`, `drawCheckout`, `drawBank`, `drawAdminShell`, `drawAdminProducts`, `drawAdminCategories`, `drawAdminOrders`, `drawAnalytics`, `drawProductForm`, `drawProductCategorySelect` |
+| `js/ui.js` | Весь DOM (разметка «Полки»): ссылки, отрисовка view-объектов, промо, диалог, сообщения, чтение полей; доменные операции не вызывает | `showView`, `showAdminTab`, `setMessage`, `showAdminMessage`, `showStorageError`, `showHistoryMessage`, `hideHistoryMessage`, `readInput`, `setInput`, `resetForm`, `resetFilterInputs`, `getCheckedPayment`, `getOrderFilters`, `getProductCategoryValue`, `isViewVisible`, `drawCategoryFilters`, `drawCatalog`, `drawPromo`, `drawDetails`, `drawCart`, `drawAccount`, `updateAuthStatus`, `drawHistory`, `drawCheckout`, `drawBank`, `drawAdminShell`, `drawAdminProducts`, `drawAdminCategories`, `drawAdminOrders`, `drawAnalytics`, `drawProductForm`, `drawProductCategorySelect` |
 | `js/main.js` | Точка входа: `init()`, `attachHandlers()`, навигация, обработчики действий; ничего не считает и не пишет в storage | экспортов нет |
 
 ## Зависимости между модулями (import)
@@ -230,8 +235,7 @@ change фильтров / submit `category-add-form` / admin tabs / `admin-enter
 `ui.setMessage`; `showView` → `main.openView` (`ui.showView` + отрисовка); `refreshBuyerViews` →
 `main.refreshBuyerViews`; `readPrice` → `validators.parseOptionalPrice`; `priceIsValid` →
 `validators.isValidPriceValue`; `applyFilters` → `catalog.applyFilters` + `main.onApplyFilters`;
-`resetFilters` → `catalog.resetFilters` + `main.onResetFilters` + `ui.resetFilterInputs` /
-`ui.setSortButtons`; `clearSelection` → `catalog.clearSelection`; `selectProduct` →
+`resetFilters` → `catalog.resetFilters` + `main.onResetFilters` + `ui.resetFilterInputs`; `clearSelection` → `catalog.clearSelection`; `selectProduct` →
 `catalog.selectProduct`; `drawDetails` → `ui.drawDetails` (данные — `catalog.getDetailsView`);
 sort-up/sort-down click → `main.onSortUp` / `main.onSortDown` (+ `catalog.setSort`); `#apply` /
 `#reset` → `main.onApplyFilters` / `main.onResetFilters`; `#show-id` → `main.onShowId`;
@@ -274,4 +278,7 @@ sort-up/sort-down click → `main.onSortUp` / `main.onSortDown` (+ `catalog.setS
    ошибок сохранены дословно.
 3. `bank.getOrderStatus` принимает `orderId` (а не объект заказа) — внутренний вызов.
 4. События динамических кнопок проводятся через `data-action` и делегирование на постоянные
-   контейнеры; разметка, id, классы и тексты `index.html` не менялись.
+   контейнеры. Разметка, стили и спрайт товаров взяты из версии «Полка» (ТЗ №6(1)): карточки
+   с фото и «В корзину», промо-слайдер, диалог товара, тост, счётчик-число, пустые состояния.
+   В разметку добавлены только служебные `data-action`/`data-product-id` для делегирования;
+   `old/` остаётся резервной версией без подключения.

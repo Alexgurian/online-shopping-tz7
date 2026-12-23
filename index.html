@@ -1,109 +1,81 @@
 <!DOCTYPE html>
-
 <html lang="ru">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Online Shopping — Frontend v7.0</title>
+    <title>Полка — Online Shopping</title>
     <link rel="icon" href="data:,">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="wrap">
-
-        <div class="app-bar">
-            <header class="head">
-                <div class="head-top">
-                    <p class="small">ONLINE SHOPPING / FRONTEND v7.0</p>
-                    <p class="auth-status" id="auth-status">Гость</p>
-                </div>
-                <h1>Online Shopping</h1>
-                <p class="head-note">Каталог, корзина, кабинет, банк, оплата заказов, учебная админ-панель и аналитика продаж. Данные хранятся в браузере.</p>
-            </header>
-
-            <nav class="nav" aria-label="Разделы магазина">
-                <button class="nav-button active" type="button" data-view="catalog">Каталог</button>
-                <button class="nav-button" type="button" data-view="cart">Корзина <span class="nav-badge" id="cart-badge">0</span></button>
-                <button class="nav-button" type="button" data-view="account">Личный кабинет</button>
-                <button class="nav-button" type="button" data-view="bank">Банк</button>
-                <button class="nav-button" type="button" data-view="history">История заказов</button>
-                <button class="nav-button" type="button" data-view="admin" id="nav-admin">Админ-панель</button>
+        <header class="app-bar">
+            <button id="home" aria-label="Полка — главная"><span class="logo"></span>Полка</button>
+            <button class="nav-button" data-view="catalog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Каталог</button>
+            <form id="search-form" role="search">
+                <input type="search" id="search" placeholder="Найти товар по названию или ID" aria-label="Поиск товара">
+                <button aria-label="Найти"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg></button>
+            </form>
+            <nav aria-label="Разделы магазина">
+                <button class="nav-button" data-view="catalog" id="mobile-home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Каталог</button>
+                <button class="nav-button" data-view="history"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M8 4l9 5"/></svg>Заказы</button>
+                <button class="nav-button" data-view="bank"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>Банк</button>
+                <button class="nav-button" data-view="admin" id="nav-admin"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V10h4v10zM10 20V4h4v16zM17 20v-7h4v7z"/></svg>Управление</button>
+                <button class="nav-button" data-view="account" aria-label="Личный кабинет"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg><span id="auth-status">Гость</span></button>
+                <button class="nav-button" data-view="cart"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l3 13h11l2-9H6M10 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0M19 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0"/></svg>Корзина<span id="cart-badge">0</span></button>
             </nav>
-        </div>
+        </header>
 
         <p class="message" id="storage-message" hidden></p>
 
         <main>
-
             <section class="view" id="view-catalog">
-                <section class="panel filter-panel">
-
-                    <div class="row" id="category-filters"></div>
-
-                    <div class="row">
-                        <label class="field">Поиск
-                            <input id="search" type="text" placeholder="например, наушники">
-                        </label>
-                        <label class="field">Цена от, ₽
-                            <input id="price-min" type="text" inputmode="numeric">
-                        </label>
-                        <label class="field">до, ₽
-                            <input id="price-max" type="text" inputmode="numeric">
-                        </label>
-                        <button id="apply">Применить</button>
-                        <button id="reset">Сбросить фильтры</button>
+                <section id="promo" hidden aria-label="Выбор магазина">
+                    <div class="rings"></div>
+                    <div id="promo-image"></div>
+                    <div class="offer">
+                        <span class="pick">✦ &nbsp; Выбор недели</span>
+                        <h1 id="promo-name"></h1>
+                        <p id="promo-description"></p>
+                        <button id="promo-open">Смотреть товар &nbsp; →</button>
+                        <strong id="promo-price"></strong>
                     </div>
-
-                    <div class="row">
-                        <button id="sort-up">По возрастанию</button>
-                        <button id="sort-down">По убыванию</button>
-                        <span id="count" class="counter">Найдено: 0</span>
+                    <div class="slider">
+                        <button id="prev" aria-label="Предыдущий товар"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+                        <button id="next" aria-label="Следующий товар"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
                     </div>
-
-                    <p id="filter-message" class="message"></p>
                 </section>
-
-                <div class="cart-strip">
-                    <div class="cart-strip-info">
-                        <span class="cart-strip-label">В корзине</span>
-                        <strong id="mini-positions">0</strong> поз. / <strong id="mini-units">0</strong> ед.
-                    </div>
-                    <span class="cart-strip-total" id="mini-total">0 ₽</span>
-                    <button id="mini-cart-button" class="small-button" type="button">Открыть корзину</button>
+                <div class="catalog-title">
+                    <h2>Каталог</h2><span id="count"></span>
+                    <button id="filters"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h10m4 0h4M8 5h4v4H8zM13 15h4v4h-4z"/></svg>Цена</button>
+                    <select id="sort" aria-label="Сортировка по цене">
+                        <option value="none">По умолчанию</option>
+                        <option value="up">Сначала дешевле</option>
+                        <option value="down">Сначала дороже</option>
+                    </select>
                 </div>
-
-                <div class="columns">
-                    <section class="panel">
-                        <h2>Товары</h2>
-                        <div id="catalog"></div>
-                    </section>
-
-                    <div class="side">
-                        <section class="panel">
-                            <h2>Информация о товаре</h2>
-                            <div id="details"></div>
-
-                            <div class="row id-row">
-                                <label class="field">ID
-                                    <input id="details-id" type="text" inputmode="numeric">
-                                </label>
-                                <button id="show-id">Подробнее</button>
-                            </div>
-
-                            <p id="details-message" class="message"></p>
-                            <button id="add-to-cart" class="wide primary">Добавить в корзину</button>
-                        </section>
-                    </div>
-                </div>
+                <div id="category-filters"></div>
+                <form class="row panel" id="prices" hidden>
+                    <label class="field">Цена от, ₽<input id="price-min" inputmode="numeric" placeholder="0"></label>
+                    <label class="field">Цена до, ₽<input id="price-max" inputmode="numeric" placeholder="Любая"></label>
+                    <button class="primary" id="apply">Применить</button>
+                    <button type="button" id="reset">Сбросить всё</button>
+                </form>
+                <p id="filter-message" class="message" role="alert"></p>
+                <div id="catalog"></div>
+                <dialog id="product-dialog" aria-label="О товаре">
+                    <button id="close" aria-label="Закрыть">×</button>
+                    <div id="details"></div>
+                    <p id="details-message" role="status"></p>
+                    <button id="add-to-cart" class="wide primary">Добавить в корзину</button>
+                </dialog>
             </section>
 
             <section class="view" id="view-cart" hidden>
                 <section class="panel">
                     <h2>Корзина</h2>
                     <div id="cart"></div>
+                    <button id="continue">Вернуться в каталог</button>
                     <p id="cart-warning" class="message" hidden></p>
 
                     <div class="totals">
@@ -122,6 +94,7 @@
             </section>
 
             <section class="view" id="view-account" hidden>
+                <p id="login-note" class="panel" hidden>Войдите или зарегистрируйтесь, чтобы продолжить оформление. Товары останутся в корзине.</p>
                 <div class="account-grid" id="account-forms">
                     <section class="panel">
                         <h2>Регистрация</h2>
@@ -132,7 +105,7 @@
                                 <input id="register-name" type="text" autocomplete="name" placeholder="Алексей">
                             </label>
                             <label class="field">Email
-                                <input id="register-email" type="email" autocomplete="email" placeholder="alexey.student.demo@gmail.com">
+                                <input id="register-email" type="email" autocomplete="email" placeholder="student@example.com">
                             </label>
                             <p class="message" id="register-message"></p>
                             <button class="wide primary" type="submit">Зарегистрироваться</button>
@@ -143,12 +116,12 @@
                         <h2>Вход</h2>
                         <form id="login-form" novalidate>
                             <label class="field">Email
-                                <input id="login-email" type="email" autocomplete="email" placeholder="alexey.student.demo@gmail.com">
+                                <input id="login-email" type="email" autocomplete="email" placeholder="student@example.com">
                             </label>
                             <p class="message" id="login-message"></p>
                             <button class="wide" type="submit">Войти</button>
                         </form>
-                        <p class="note">Пароля нет: вход только по учебному email. Это имитация, а не настоящая авторизация.</p>
+                        <p class="note">Для учебного входа достаточно email, указанного при регистрации.</p>
                     </section>
                 </div>
 
@@ -179,7 +152,6 @@
 
                     <div id="bank-content" hidden>
                         <div class="bank-grid">
-
                             <article class="bank-card debit-card">
                                 <p class="bank-kicker">Debit Account</p>
                                 <p class="bank-value" id="bank-debit">0 ₽</p>
@@ -240,7 +212,7 @@
                 <section class="panel">
                     <h2>История заказов</h2>
                     <p class="message" id="history-flash" hidden></p>
-                    <div class="empty" id="history-login" hidden>Войдите в личный кабинет, чтобы увидеть историю заказов.</div>
+                    <div class="empty" id="history-login" hidden>Войдите в личный кабинет, чтобы увидеть историю заказов. <button id="history-login-button">Войти</button></div>
                     <div id="history"></div>
                 </section>
             </section>
@@ -254,7 +226,7 @@
                             <h3>Состав заказа</h3>
                             <div id="checkout-items"></div>
                             <p class="checkout-total">Итого: <strong id="checkout-total-value">0 ₽</strong></p>
-                            <p class="note">Итог пересчитывается по ценам каталога при подтверждении. Оплата выполняется позже в разделе «Банк».</p>
+                            <p class="note">После подтверждения откроется раздел «Заказы». Там нажмите «Оплатить».</p>
                         </div>
 
                         <form id="checkout-form" novalidate>
@@ -273,7 +245,7 @@
                                 </label>
                                 <label class="payment-option">
                                     <input type="radio" name="payment" value="Credit">
-                                    <span><strong>Credit</strong> — за кредитные средства</span>
+                                    <span><strong>Credit</strong> — в кредит с разовой надбавкой 10%</span>
                                 </label>
                             </fieldset>
 
@@ -287,7 +259,6 @@
                     </div>
                 </section>
             </section>
-
             <section class="view" id="view-admin" hidden>
                 <section class="panel" id="admin-lock">
                     <h2>Панель администратора</h2>
@@ -456,6 +427,7 @@
         </main>
     </div>
 
+    <p id="notice" role="status" hidden></p>
     <script type="module" src="./js/main.js"></script>
 </body>
 </html>

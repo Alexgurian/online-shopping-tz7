@@ -81,8 +81,8 @@ export function prepareCheckout() {
     if (!getIsLoggedIn() || getProfile() === null) {
         return {
             ok: false,
-            message: "Сначала войдите в личный кабинет — оформление доступно после учебного входа.",
-            view: "cart"
+            message: "",
+            view: "account"
         };
     }
 
@@ -257,7 +257,7 @@ export function createOrder(data) {
     if (commitOrders(nextOrders) !== "") {
         return {
             ok: false,
-            message: "Не удалось сохранить заказ. Корзина не очищена, попробуйте ещё раз.",
+            message: "Не удалось сохранить заказ. Корзина не изменена.",
             flash: "",
             order: null,
             cartCleared: false
@@ -266,7 +266,7 @@ export function createOrder(data) {
 
     const cartCleared = clearCart() === "";
     const flash = cartCleared
-        ? "Заказ №" + order.id + " • " + priceText(order.total) + " • DEMO_CREATED. Учебный заказ создан. Оплата не выполнялась."
+        ? "Заказ №" + order.id + " на " + priceText(order.total) + " создан. Для оплаты нажмите «Оплатить»."
         : "Заказ №" + order.id + " создан, но корзину не удалось очистить. Очистите её вручную.";
 
     return {

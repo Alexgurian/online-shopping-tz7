@@ -4,6 +4,14 @@ const categoryFilters = document.querySelector("#category-filters");
 const catalogBox = document.querySelector("#catalog");
 const counter = document.querySelector("#count");
 const detailsBox = document.querySelector("#details");
+const filtersButton = document.querySelector("#filters");
+
+const promoBox = document.querySelector("#promo");
+const promoImage = document.querySelector("#promo-image");
+const promoName = document.querySelector("#promo-name");
+const promoDescription = document.querySelector("#promo-description");
+const promoPrice = document.querySelector("#promo-price");
+const promoSlider = document.querySelector(".slider");
 
 const cartBox = document.querySelector("#cart");
 const cartPositions = document.querySelector("#cart-positions");
@@ -11,17 +19,17 @@ const cartUnits = document.querySelector("#cart-units");
 const cartTotal = document.querySelector("#cart-total");
 const cartWarning = document.querySelector("#cart-warning");
 const cartBadge = document.querySelector("#cart-badge");
-const miniPositions = document.querySelector("#mini-positions");
-const miniUnits = document.querySelector("#mini-units");
-const miniTotal = document.querySelector("#mini-total");
+const clearCartButton = document.querySelector("#clear-cart");
+const checkoutButton = document.querySelector("#checkout-button");
+const totalsBox = document.querySelector(".totals");
 
-const upButton = document.querySelector("#sort-up");
-const downButton = document.querySelector("#sort-down");
 const searchInput = document.querySelector("#search");
 const priceMinInput = document.querySelector("#price-min");
 const priceMaxInput = document.querySelector("#price-max");
 const navButtons = document.querySelectorAll(".nav-button");
 const storageMessage = document.querySelector("#storage-message");
+const noticeBox = document.querySelector("#notice");
+const loginNote = document.querySelector("#login-note");
 
 const accountForms = document.querySelector("#account-forms");
 const accountCard = document.querySelector("#account-card");
@@ -94,6 +102,17 @@ function el(tag, className, text) {
     return node;
 }
 
+function productPhoto(id) {
+    const photo = el("span", "photo photo-" + id, "");
+
+    if (id > 9) {
+        photo.className = "placeholder";
+        photo.textContent = "Полка";
+    }
+
+    return photo;
+}
+
 function makeCategoryButton(category, title, activeCategory) {
     const button = el("button", activeCategory === category ? "cat active" : "cat", title);
     button.type = "button";
@@ -102,22 +121,25 @@ function makeCategoryButton(category, title, activeCategory) {
 }
 
 function makeCard(item) {
-    const card = document.createElement("div");
-    card.className = "card";
-    card.setAttribute("data-action", "select");
-    card.setAttribute("data-product-id", String(item.id));
+    const card = el("article", "card", "");
+    const open = el("button", "product-link", "");
+    open.setAttribute("data-action", "select");
+    open.setAttribute("data-product-id", String(item.id));
+    open.setAttribute("data-cat", item.category);
+    open.appendChild(productPhoto(item.id));
+    open.appendChild(el("strong", "card-name", item.name));
+    open.appendChild(el("span", "card-meta", item.category + " • ID " + item.id));
 
-    const info = document.createElement("div");
-    info.className = "card-info";
-    info.appendChild(el("strong", "card-name", item.name));
-    info.appendChild(el("span", "card-meta", item.category + " • ID " + item.id));
-    card.appendChild(info);
+    const bottom = el("div", "buy", "");
+    bottom.appendChild(el("strong", "card-price", priceText(item.price)));
+    const add = el("button", "quick", "В корзину");
+    add.setAttribute("data-action", "quick-add");
+    add.setAttribute("data-product-id", String(item.id));
+    add.setAttribute("aria-label", "В корзину — " + item.name);
+    bottom.appendChild(add);
 
-    card.appendChild(el("span", "card-price", priceText(item.price)));
-
-    const button = el("button", "small-button", "Подробнее");
-    card.appendChild(button);
-
+    card.appendChild(open);
+    card.appendChild(bottom);
     return card;
 }
 
@@ -149,6 +171,7 @@ function makeCartRow(product, quantity, sum) {
 
     const info = document.createElement("div");
     info.className = "cart-info";
+    info.appendChild(productPhoto(product.id));
     info.appendChild(el("strong", "cart-name", product.name));
     info.appendChild(el("span", "cart-meta",
         "ID " + product.id + " • " + priceText(product.price) +
@@ -172,6 +195,7 @@ function makeUnavailableRow(productId, title, meta) {
 
     const info = document.createElement("div");
     info.className = "cart-info";
+    info.appendChild(productPhoto(productId));
     info.appendChild(el("strong", "cart-name", title));
     info.appendChild(el("span", "cart-meta", meta));
     row.appendChild(info);
@@ -184,21 +208,24 @@ function makeUnavailableRow(productId, title, meta) {
     return row;
 }
 
-function updateCartSummary(positions, units, total) {
+function updateCartSummary(view) {
+    const empty = view.empty === true;
+
     if (cartBadge !== null) {
-        cartBadge.textContent = String(units);
+        cartBadge.textContent = String(view.units);
     }
 
-    if (miniPositions !== null) {
-        miniPositions.textContent = String(positions);
+    if (clearCartButton !== null) {
+        clearCartButton.hidden = empty;
     }
 
-    if (miniUnits !== null) {
-        miniUnits.textContent = String(units);
+    if (checkoutButton !== null) {
+        checkoutButton.hidden = empty;
+        checkoutButton.textContent = view.loggedIn ? "Оформить заказ" : "Войти и оформить";
     }
 
-    if (miniTotal !== null) {
-        miniTotal.textContent = priceText(total);
+    if (totalsBox !== null) {
+        totalsBox.hidden = empty;
     }
 }
 
@@ -441,6 +468,18 @@ function fillCategoryOptions(categories) {
 }
 
 export function showView(name) {
+    if (noticeBox !== null) {
+        noticeBox.hidden = true;
+    }
+
+    if (loginNote !== null && name !== "account") {
+        loginNote.hidden = true;
+    }
+
+    if (historyFlash !== null && name !== "history") {
+        historyFlash.hidden = true;
+    }
+
     const views = document.querySelectorAll(".view");
     const activeName = name === "checkout" ? "cart" : name;
 
@@ -503,11 +542,12 @@ export function showStorageError(text) {
     storageMessage.hidden = false;
 }
 
-export function showHistoryMessage(text) {
+export function showHistoryMessage(text, ok) {
     if (historyFlash === null) {
         return;
     }
 
+    historyFlash.className = ok ? "message success" : "message";
     historyFlash.hidden = false;
     historyFlash.textContent = text;
 }
@@ -558,24 +598,6 @@ export function resetFilterInputs() {
 
     if (priceMaxInput !== null) {
         priceMaxInput.value = "";
-    }
-}
-
-export function setSortButtons(sort) {
-    if (upButton !== null) {
-        if (sort === "up") {
-            upButton.classList.add("active");
-        } else {
-            upButton.classList.remove("active");
-        }
-    }
-
-    if (downButton !== null) {
-        if (sort === "down") {
-            downButton.classList.add("active");
-        } else {
-            downButton.classList.remove("active");
-        }
     }
 }
 
@@ -645,8 +667,22 @@ export function drawCatalog(view) {
 
     catalogBox.textContent = "";
 
+    if (filtersButton !== null) {
+        filtersButton.classList.toggle("active", view.priceFiltered === true);
+    }
+
     if (view.items.length === 0) {
-        catalogBox.textContent = "Товары не найдены";
+        const empty = el("div", "empty", "По вашему запросу ничего не найдено. ");
+
+        if (view.emptyKind === "catalog") {
+            empty.textContent = "В каталоге пока нет товаров.";
+        } else {
+            const reset = el("button", "", "Показать все товары");
+            reset.setAttribute("data-action", "reset-filters");
+            empty.appendChild(reset);
+        }
+
+        catalogBox.appendChild(empty);
     } else {
         for (let i = 0; i < view.items.length; i++) {
             catalogBox.appendChild(makeCard(view.items[i]));
@@ -654,7 +690,45 @@ export function drawCatalog(view) {
     }
 
     if (counter !== null) {
-        counter.textContent = "Найдено: " + view.count;
+        counter.textContent = String(view.count);
+    }
+}
+
+export function drawPromo(view) {
+    if (promoBox === null) {
+        return;
+    }
+
+    promoBox.hidden = view.visible !== true;
+
+    if (promoBox.hidden) {
+        return;
+    }
+
+    if (promoSlider !== null) {
+        promoSlider.hidden = view.total < 2;
+    }
+
+    const offer = view.offer;
+
+    if (offer === null || offer === undefined) {
+        return;
+    }
+
+    if (promoName !== null) {
+        promoName.textContent = offer.name;
+    }
+
+    if (promoDescription !== null) {
+        promoDescription.textContent = typeof offer.description === "string" ? offer.description : "";
+    }
+
+    if (promoPrice !== null) {
+        promoPrice.textContent = priceText(offer.price);
+    }
+
+    if (promoImage !== null) {
+        promoImage.className = "photo photo-" + offer.id;
     }
 }
 
@@ -680,21 +754,11 @@ export function drawDetails(view) {
         ? product.description
         : "Описание не указано";
 
-    const rows = [
-        ["Название", product.name],
-        ["ID", String(product.id)],
-        ["Категория", product.category],
-        ["Цена", priceText(product.price)],
-        ["Описание", description]
-    ];
-
-    for (let i = 0; i < rows.length; i++) {
-        const row = document.createElement("div");
-        row.className = "detail-row";
-        row.appendChild(el("span", "detail-label", rows[i][0]));
-        row.appendChild(el("span", "detail-value", rows[i][1]));
-        detailsBox.appendChild(row);
-    }
+    detailsBox.appendChild(productPhoto(product.id));
+    detailsBox.appendChild(el("p", "note", product.category + " • ID " + product.id));
+    detailsBox.appendChild(el("h2", "", product.name));
+    detailsBox.appendChild(el("p", "", description));
+    detailsBox.appendChild(el("strong", "card-price", priceText(product.price)));
 }
 
 export function drawCart(view) {
@@ -704,7 +768,7 @@ export function drawCart(view) {
 
     cartBox.textContent = "";
 
-    if (view.positions === 0) {
+    if (view.empty === true) {
         cartBox.appendChild(el("p", "empty", "Корзина пуста"));
     }
 
@@ -745,7 +809,7 @@ export function drawCart(view) {
         cartTotal.textContent = "Итого: " + priceText(view.total);
     }
 
-    updateCartSummary(view.positions, view.units, view.total);
+    updateCartSummary(view);
 }
 
 export function drawAccount(view) {

@@ -8,13 +8,13 @@ import {
     setInput,
     resetForm,
     resetFilterInputs,
-    setSortButtons,
     getCheckedPayment,
     getOrderFilters,
     getProductCategoryValue,
     isViewVisible,
     drawCategoryFilters,
     drawCatalog,
+    drawPromo,
     drawDetails,
     drawCart,
     drawAccount,
@@ -55,10 +55,10 @@ import {
     resetFilters,
     setSort,
     selectProduct,
-    clearSelection,
     checkSelection,
     getCategoryFiltersView,
     getCatalogView,
+    getPromoView,
     getDetailsView
 } from "./catalog.js";
 import {
@@ -107,18 +107,24 @@ import {
     changeOrderStage
 } from "./admin.js";
 import { buildAnalytics } from "./analytics.js";
-import { parseIntegerText, parsePositiveIdText, isDigitsOnly } from "./validators.js";
+import { parsePositiveIdText, isDigitsOnly } from "./validators.js";
 import "./constants.js";
 import "./format.js";
 import "./storage.js";
 
 const navButtons = document.querySelectorAll(".nav-button");
-const miniCartButton = document.querySelector("#mini-cart-button");
-const applyButton = document.querySelector("#apply");
+const homeButton = document.querySelector("#home");
+const searchForm = document.querySelector("#search-form");
+const searchInput = document.querySelector("#search");
+const filtersButton = document.querySelector("#filters");
+const pricesForm = document.querySelector("#prices");
 const resetButton = document.querySelector("#reset");
-const sortUpButton = document.querySelector("#sort-up");
-const sortDownButton = document.querySelector("#sort-down");
-const showIdButton = document.querySelector("#show-id");
+const sortSelect = document.querySelector("#sort");
+const promoPrevButton = document.querySelector("#prev");
+const promoNextButton = document.querySelector("#next");
+const promoOpenButton = document.querySelector("#promo-open");
+const continueButton = document.querySelector("#continue");
+const dialogCloseButton = document.querySelector("#close");
 const addToCartButton = document.querySelector("#add-to-cart");
 const clearCartButton = document.querySelector("#clear-cart");
 const registerForm = document.querySelector("#register-form");
@@ -129,6 +135,7 @@ const accountHistoryButton = document.querySelector("#account-history");
 const accountBankButton = document.querySelector("#account-bank");
 const checkoutButton = document.querySelector("#checkout-button");
 const backToCartButton = document.querySelector("#back-to-cart");
+const historyLoginButton = document.querySelector("#history-login-button");
 const checkoutForm = document.querySelector("#checkout-form");
 const topUpForm = document.querySelector("#topup-form");
 const creditTransferForm = document.querySelector("#credit-transfer-form");
@@ -152,6 +159,9 @@ const productsBody = document.querySelector("#products-body");
 const categoriesList = document.querySelector("#categories-list");
 const adminOrdersList = document.querySelector("#admin-orders-list");
 
+let promoIndex = 0;
+let noticeTimer = null;
+
 function confirmAction(text) {
     return window.confirm(text);
 }
@@ -164,6 +174,33 @@ function readIdAttribute(node, name) {
     }
 
     return parsePositiveIdText(raw);
+}
+
+function notify(text) {
+    const notice = document.querySelector("#notice");
+
+    if (notice === null) {
+        return;
+    }
+
+    notice.textContent = text;
+    notice.hidden = false;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(function () {
+        notice.hidden = true;
+    }, 2300);
+}
+
+function getProductDialog() {
+    return document.querySelector("#product-dialog");
+}
+
+function setPricesHidden(hidden) {
+    const prices = document.querySelector("#prices");
+
+    if (prices !== null) {
+        prices.hidden = hidden;
+    }
 }
 
 function openView(name) {
@@ -198,10 +235,16 @@ function openView(name) {
     }
 }
 
+function renderPromo() {
+    const view = getPromoView(promoIndex);
+    promoIndex = view.index;
+    drawPromo(view);
+}
+
 function renderCatalogView() {
     drawCategoryFilters(getCategoryFiltersView());
     drawCatalog(getCatalogView());
-    drawDetails(getDetailsView());
+    renderPromo();
 }
 
 function renderCartView() {
@@ -270,6 +313,7 @@ function refreshBuyerViews() {
 
     drawCategoryFilters(getCategoryFiltersView());
     drawCatalog(getCatalogView());
+    renderPromo();
     drawDetails(getDetailsView());
     drawCart(buildCartView());
 
@@ -312,108 +356,15 @@ function applyProductEdit(productId) {
     showAdminMessage("#products-message", result.message, true);
 }
 
-function onNavClick(event) {
-    openView(event.currentTarget.getAttribute("data-view"));
+function resetCatalogFilters() {
+    resetFilters();
+    resetFilterInputs();
+    setInput("#sort", "none");
+    setPricesHidden(true);
+    setMessage("#filter-message", "");
 }
 
-function onMiniCart() {
-    openView("cart");
-}
-
-function onCategoryFilterClick(event) {
-    const button = event.target.closest("[data-cat]");
-
-    if (button === null) {
-        return;
-    }
-
-    setCatalogFilters({ category: button.getAttribute("data-cat") });
-    drawCategoryFilters(getCategoryFiltersView());
-    drawCatalog(getCatalogView());
-}
-
-function onCatalogClick(event) {
-    const card = event.target.closest("[data-action='select']");
-
-    if (card === null) {
-        return;
-    }
-
-    const productId = readIdAttribute(card, "data-product-id");
-
-    if (productId === null) {
-        return;
-    }
-
-    const result = selectProduct(productId);
-    setMessage("#details-message", result.message);
-
-    if (result.ok) {
-        setInput("#details-id", String(productId));
-    }
-
-    drawDetails(getDetailsView());
-}
-
-function onCartClick(event) {
-    const button = event.target.closest("[data-action]");
-
-    if (button === null) {
-        return;
-    }
-
-    const productId = readIdAttribute(button, "data-product-id");
-
-    if (productId === null) {
-        return;
-    }
-
-    const action = button.getAttribute("data-action");
-
-    if (action === "minus") {
-        changeQuantity(productId, -1);
-    } else if (action === "plus") {
-        changeQuantity(productId, 1);
-    } else if (action === "remove") {
-        removePosition(productId);
-    } else {
-        return;
-    }
-
-    showStorageError(getStorageError());
-    setMessage("#cart-message", "");
-    renderCartView();
-}
-
-function onHistoryClick(event) {
-    const button = event.target.closest("[data-action='pay']");
-
-    if (button === null) {
-        return;
-    }
-
-    const orderId = readIdAttribute(button, "data-order-id");
-
-    if (orderId === null) {
-        return;
-    }
-
-    const result = payOrder(orderId);
-    showStorageError(getStorageError());
-
-    if (!result.ok) {
-        showHistoryMessage(result.message);
-        return;
-    }
-
-    showHistoryMessage(result.message);
-    renderBankView();
-    renderHistoryView();
-    renderAccountView();
-    refreshAdminViews();
-}
-
-function onApplyFilters() {
+function applySearchAndPriceFilters() {
     const result = applyFilters({
         searchText: readInput("#search"),
         minText: readInput("#price-min"),
@@ -427,170 +378,276 @@ function onApplyFilters() {
 
     setMessage("#filter-message", "");
     drawCatalog(getCatalogView());
+    renderPromo();
+}
+
+function onNavClick(event) {
+    openView(event.currentTarget.getAttribute("data-view"));
+}
+
+function onHomeClick() {
+    resetCatalogFilters();
+    showView("catalog");
+    renderCatalogView();
+}
+
+function onContinueClick() {
+    openView("catalog");
+}
+
+function onSearchSubmit(event) {
+    event.preventDefault();
+    showView("catalog");
+    applySearchAndPriceFilters();
+}
+
+function onSearchInput() {
+    if (!isViewVisible("catalog")) {
+        showView("catalog");
+    }
+
+    applySearchAndPriceFilters();
+}
+
+function onFiltersClick() {
+    const prices = document.querySelector("#prices");
+
+    if (prices === null) {
+        return;
+    }
+
+    prices.hidden = !prices.hidden;
+
+    if (prices.hidden) {
+        const messageNode = document.querySelector("#filter-message");
+
+        if (messageNode !== null && messageNode.textContent !== "") {
+            onResetFilters();
+        }
+    }
+}
+
+function onPricesSubmit(event) {
+    event.preventDefault();
+    applySearchAndPriceFilters();
 }
 
 function onResetFilters() {
-    resetFilters();
-    resetFilterInputs();
-    setSortButtons("none");
-    setMessage("#filter-message", "");
-    drawCategoryFilters(getCategoryFiltersView());
-    drawCatalog(getCatalogView());
+    resetCatalogFilters();
+    renderCatalogView();
 }
 
-function onSortUp() {
-    setSort("up");
-    setSortButtons("up");
+function onSortChange() {
+    setSort(readInput("#sort"));
     drawCatalog(getCatalogView());
+    renderPromo();
 }
 
-function onSortDown() {
-    setSort("down");
-    setSortButtons("down");
-    drawCatalog(getCatalogView());
+function onPromoPrevClick() {
+    promoIndex--;
+    renderPromo();
 }
 
-function onShowId() {
-    const text = readInput("#details-id");
-    const isEmpty = text.trim() === "";
-    const productId = parseIntegerText(text);
+function onPromoNextClick() {
+    promoIndex++;
+    renderPromo();
+}
 
-    if (isEmpty || productId === null) {
-        setMessage("#details-message", isEmpty ? "Введите ID товара." : "ID должен быть целым числом, например 7.");
-        clearSelection();
-        drawDetails(getDetailsView());
+function onPromoOpenClick() {
+    const view = getPromoView(promoIndex);
+    promoIndex = view.index;
+
+    if (view.offer === null || view.offer === undefined) {
+        return;
+    }
+
+    openProductDialog(view.offer.id);
+}
+
+function openProductDialog(productId) {
+    if (productId === null) {
         return;
     }
 
     const result = selectProduct(productId);
-    setMessage("#details-message", result.message);
 
-    if (result.ok) {
-        setInput("#details-id", String(productId));
+    if (!result.ok) {
+        setMessage("#details-message", result.message);
+        return;
     }
 
+    const dialog = getProductDialog();
+    setMessage("#details-message", "");
     drawDetails(getDetailsView());
+
+    if (dialog !== null) {
+        dialog.showModal();
+    }
 }
 
-function onAddToCart() {
+function onDialogCloseClick() {
+    const dialog = getProductDialog();
+
+    if (dialog !== null) {
+        dialog.close();
+    }
+}
+
+function onAddToCartClick() {
     const selectedId = getSelectedId();
 
-    if (selectedId === null) {
-        setMessage("#details-message", "Сначала выберите товар.");
-        return;
-    }
-
-    const product = findProduct(selectedId);
-
-    if (product === null) {
-        setMessage("#details-message", "Товар не найден в каталоге.");
-        return;
-    }
-
-    if (product.isArchived) {
-        setMessage("#details-message", "Товар в архиве и недоступен для покупки.");
-        return;
-    }
-
-    if (!addPosition(selectedId)) {
-        setMessage("#details-message", "Товар не найден в каталоге.");
+    if (selectedId === null || !addPosition(selectedId)) {
+        setMessage("#details-message", "Не удалось добавить товар.");
         return;
     }
 
     showStorageError(getStorageError());
     setMessage("#details-message", "");
+    const dialog = getProductDialog();
+
+    if (dialog !== null) {
+        dialog.close();
+    }
+
+    notify("Товар добавлен в корзину");
     renderCartView();
 }
 
-function onClearCart() {
+function onQuickAdd(productId) {
+    if (productId === null) {
+        return;
+    }
+
+    const product = findProduct(productId);
+
+    if (product === null || !addPosition(productId)) {
+        return;
+    }
+
+    showStorageError(getStorageError());
+    renderCartView();
+    notify(product.name + " — в корзине");
+}
+
+function onCatalogClick(event) {
+    const productLink = event.target.closest(".product-link");
+
+    if (productLink !== null) {
+        openProductDialog(readIdAttribute(productLink, "data-product-id"));
+        return;
+    }
+
+    const quickButton = event.target.closest(".quick");
+
+    if (quickButton !== null) {
+        onQuickAdd(readIdAttribute(quickButton, "data-product-id"));
+        return;
+    }
+
+    const resetAction = event.target.closest("[data-action='reset-filters']");
+
+    if (resetAction !== null) {
+        onResetFilters();
+    }
+}
+
+function onCategoryFilterClick(event) {
+    const button = event.target.closest("[data-cat]");
+
+    if (button === null) {
+        return;
+    }
+
+    setCatalogFilters({ category: button.getAttribute("data-cat") });
+    drawCategoryFilters(getCategoryFiltersView());
+    drawCatalog(getCatalogView());
+    renderPromo();
+}
+
+function onCartClick(event) {
+    const button = event.target.closest("[data-action]");
+
+    if (button === null) {
+        return;
+    }
+
+    const action = button.getAttribute("data-action");
+
+    if (action !== "minus" && action !== "plus" && action !== "remove") {
+        return;
+    }
+
+    let productId = readIdAttribute(button, "data-product-id");
+
+    if (productId === null) {
+        const row = button.closest(".cart-row");
+
+        if (row !== null) {
+            productId = readIdAttribute(row, "data-id");
+        }
+    }
+
+    if (productId === null) {
+        return;
+    }
+
+    if (action === "minus") {
+        changeQuantity(productId, -1);
+    } else if (action === "plus") {
+        changeQuantity(productId, 1);
+    } else {
+        removePosition(productId);
+    }
+
+    showStorageError(getStorageError());
+    setMessage("#cart-message", "");
+    renderCartView();
+}
+
+function onClearCartClick() {
     clearCart();
     showStorageError(getStorageError());
     setMessage("#cart-message", "");
     renderCartView();
 }
 
-function onRegisterSubmit(event) {
-    event.preventDefault();
-
-    const result = register({
-        name: readInput("#register-name"),
-        email: readInput("#register-email"),
-        emailValid: registerEmailInput !== null && registerEmailInput.checkValidity()
-    });
-
-    if (!result.ok) {
-        if (result.storageFailed) {
-            showStorageError(getStorageError());
-        }
-        setMessage("#register-message", result.message);
-        return;
-    }
-
-    resetForm("#register-form");
-    setMessage("#register-message", "");
-    setMessage("#login-message", "");
-    showStorageError(getStorageError());
-    renderAccountView();
-    renderHistoryView();
-    openView("account");
-}
-
-function onLoginSubmit(event) {
-    event.preventDefault();
-
-    const result = login(readInput("#login-email"));
-
-    if (!result.ok) {
-        setMessage("#login-message", result.message);
-        return;
-    }
-
-    resetForm("#login-form");
-    setMessage("#login-message", "");
-    setMessage("#register-message", "");
-    showStorageError(getStorageError());
-    renderAccountView();
-    renderHistoryView();
-    openView("account");
-}
-
-function onLogoutClick() {
-    logout();
-    setMessage("#register-message", "");
-    setMessage("#login-message", "");
-    setMessage("#checkout-message", "");
-    renderAccountView();
-    renderHistoryView();
-    openView("account");
-}
-
-function onAccountHistory() {
-    openView("history");
-}
-
-function onAccountBank() {
-    openView("bank");
-}
-
-function onCheckoutOpen() {
-    const result = prepareCheckout();
-
-    if (!result.ok) {
-        setMessage("#cart-message", result.message);
-        openView(result.view);
-        return;
-    }
-
+function openCheckout() {
     setMessage("#cart-message", "");
     setMessage("#checkout-message", "");
     resetForm("#checkout-form");
-    setInput("#checkout-name", getProfile().name);
+    const profile = getProfile();
+    setInput("#checkout-name", profile === null ? "" : profile.name);
     setInput("#checkout-address", "");
     renderCheckoutView();
-    openView("checkout");
+    showView("checkout");
 }
 
-function onBackToCart() {
+function onCheckoutClick() {
+    const result = prepareCheckout();
+
+    if (result.view === "account") {
+        showView("account");
+        const loginNote = document.querySelector("#login-note");
+
+        if (loginNote !== null) {
+            loginNote.hidden = false;
+        }
+
+        return;
+    }
+
+    if (result.view === "cart") {
+        setMessage("#cart-message", result.message);
+        showView("cart");
+        return;
+    }
+
+    if (result.ok && result.view === "checkout") {
+        openCheckout();
+    }
+}
+
+function onBackToCartClick() {
     openView("cart");
 }
 
@@ -615,10 +672,127 @@ function onCheckoutSubmit(event) {
     renderAccountView();
     renderHistoryView();
     refreshAdminViews();
-    openView("history");
-    showHistoryMessage(result.flash);
+    showView("history");
+    showHistoryMessage(result.flash, true);
     resetForm("#checkout-form");
     setMessage("#checkout-message", "");
+}
+
+function finishLogin() {
+    const loginNote = document.querySelector("#login-note");
+    const continueCheckout = loginNote !== null && !loginNote.hidden;
+
+    if (continueCheckout) {
+        loginNote.hidden = true;
+    }
+
+    renderAccountView();
+    renderHistoryView();
+    renderBankView();
+
+    if (continueCheckout) {
+        onCheckoutClick();
+    } else {
+        showView("account");
+    }
+
+    const profile = getProfile();
+
+    if (profile !== null) {
+        notify("Добро пожаловать, " + profile.name + "!");
+    }
+}
+
+function onRegisterSubmit(event) {
+    event.preventDefault();
+
+    const result = register({
+        name: readInput("#register-name"),
+        email: readInput("#register-email"),
+        emailValid: registerEmailInput !== null && registerEmailInput.checkValidity()
+    });
+
+    if (!result.ok) {
+        if (result.storageFailed) {
+            showStorageError(getStorageError());
+        }
+
+        setMessage("#register-message", result.message);
+        return;
+    }
+
+    resetForm("#register-form");
+    setMessage("#register-message", "");
+    setMessage("#login-message", "");
+    showStorageError(getStorageError());
+    finishLogin();
+}
+
+function onLoginSubmit(event) {
+    event.preventDefault();
+
+    const result = login(readInput("#login-email"));
+
+    if (!result.ok) {
+        setMessage("#login-message", result.message);
+        return;
+    }
+
+    resetForm("#login-form");
+    setMessage("#login-message", "");
+    setMessage("#register-message", "");
+    showStorageError(getStorageError());
+    finishLogin();
+}
+
+function onLogoutClick() {
+    logout();
+    setMessage("#register-message", "");
+    setMessage("#login-message", "");
+    setMessage("#checkout-message", "");
+    renderAccountView();
+    renderHistoryView();
+    openView("account");
+}
+
+function onAccountHistoryClick() {
+    openView("history");
+}
+
+function onAccountBankClick() {
+    openView("bank");
+}
+
+function onHistoryLoginClick() {
+    openView("account");
+}
+
+function onHistoryClick(event) {
+    const button = event.target.closest("[data-action='pay']");
+
+    if (button === null) {
+        return;
+    }
+
+    const orderId = readIdAttribute(button, "data-order-id");
+
+    if (orderId === null) {
+        return;
+    }
+
+    const result = payOrder(orderId);
+    showStorageError(getStorageError());
+
+    if (!result.ok) {
+        showHistoryMessage(result.message, false);
+        return;
+    }
+
+    showHistoryMessage(result.message, true);
+    renderBankView();
+    renderHistoryView();
+    renderAccountView();
+    refreshAdminViews();
 }
 
 function onBankTopUpSubmit(event) {
@@ -673,7 +847,7 @@ function onBankLoginClick() {
     openView("account");
 }
 
-function onAdminEnter() {
+function onAdminEnterClick() {
     const result = enterAdminMode();
 
     if (!result.ok) {
@@ -685,12 +859,12 @@ function onAdminEnter() {
     openView("admin");
 }
 
-function onAdminExit() {
+function onAdminExitClick() {
     resetAdminMode();
     openView("account");
 }
 
-function onAdminLockButton() {
+function onAdminLockClick() {
     openView("account");
 }
 
@@ -912,36 +1086,68 @@ function attachHandlers() {
         navButtons[i].addEventListener("click", onNavClick);
     }
 
-    if (miniCartButton !== null) {
-        miniCartButton.addEventListener("click", onMiniCart);
+    if (homeButton !== null) {
+        homeButton.addEventListener("click", onHomeClick);
     }
 
-    if (applyButton !== null) {
-        applyButton.addEventListener("click", onApplyFilters);
+    if (searchForm !== null) {
+        searchForm.addEventListener("submit", onSearchSubmit);
+    }
+
+    if (searchInput !== null) {
+        searchInput.addEventListener("input", onSearchInput);
+    }
+
+    if (filtersButton !== null) {
+        filtersButton.addEventListener("click", onFiltersClick);
+    }
+
+    if (pricesForm !== null) {
+        pricesForm.addEventListener("submit", onPricesSubmit);
     }
 
     if (resetButton !== null) {
         resetButton.addEventListener("click", onResetFilters);
     }
 
-    if (sortUpButton !== null) {
-        sortUpButton.addEventListener("click", onSortUp);
+    if (sortSelect !== null) {
+        sortSelect.addEventListener("change", onSortChange);
     }
 
-    if (sortDownButton !== null) {
-        sortDownButton.addEventListener("click", onSortDown);
+    if (promoPrevButton !== null) {
+        promoPrevButton.addEventListener("click", onPromoPrevClick);
     }
 
-    if (showIdButton !== null) {
-        showIdButton.addEventListener("click", onShowId);
+    if (promoNextButton !== null) {
+        promoNextButton.addEventListener("click", onPromoNextClick);
+    }
+
+    if (promoOpenButton !== null) {
+        promoOpenButton.addEventListener("click", onPromoOpenClick);
+    }
+
+    if (dialogCloseButton !== null) {
+        dialogCloseButton.addEventListener("click", onDialogCloseClick);
     }
 
     if (addToCartButton !== null) {
-        addToCartButton.addEventListener("click", onAddToCart);
+        addToCartButton.addEventListener("click", onAddToCartClick);
     }
 
     if (clearCartButton !== null) {
-        clearCartButton.addEventListener("click", onClearCart);
+        clearCartButton.addEventListener("click", onClearCartClick);
+    }
+
+    if (checkoutButton !== null) {
+        checkoutButton.addEventListener("click", onCheckoutClick);
+    }
+
+    if (continueButton !== null) {
+        continueButton.addEventListener("click", onContinueClick);
+    }
+
+    if (backToCartButton !== null) {
+        backToCartButton.addEventListener("click", onBackToCartClick);
     }
 
     if (registerForm !== null) {
@@ -957,19 +1163,19 @@ function attachHandlers() {
     }
 
     if (accountHistoryButton !== null) {
-        accountHistoryButton.addEventListener("click", onAccountHistory);
+        accountHistoryButton.addEventListener("click", onAccountHistoryClick);
     }
 
     if (accountBankButton !== null) {
-        accountBankButton.addEventListener("click", onAccountBank);
+        accountBankButton.addEventListener("click", onAccountBankClick);
     }
 
-    if (checkoutButton !== null) {
-        checkoutButton.addEventListener("click", onCheckoutOpen);
+    if (historyLoginButton !== null) {
+        historyLoginButton.addEventListener("click", onHistoryLoginClick);
     }
 
-    if (backToCartButton !== null) {
-        backToCartButton.addEventListener("click", onBackToCart);
+    if (historyBox !== null) {
+        historyBox.addEventListener("click", onHistoryClick);
     }
 
     if (checkoutForm !== null) {
@@ -993,15 +1199,15 @@ function attachHandlers() {
     }
 
     if (adminEnterButton !== null) {
-        adminEnterButton.addEventListener("click", onAdminEnter);
+        adminEnterButton.addEventListener("click", onAdminEnterClick);
     }
 
     if (adminExitButton !== null) {
-        adminExitButton.addEventListener("click", onAdminExit);
+        adminExitButton.addEventListener("click", onAdminExitClick);
     }
 
     if (adminLockButton !== null) {
-        adminLockButton.addEventListener("click", onAdminLockButton);
+        adminLockButton.addEventListener("click", onAdminLockClick);
     }
 
     for (let i = 0; i < adminTabs.length; i++) {
@@ -1042,10 +1248,6 @@ function attachHandlers() {
 
     if (cartBox !== null) {
         cartBox.addEventListener("click", onCartClick);
-    }
-
-    if (historyBox !== null) {
-        historyBox.addEventListener("click", onHistoryClick);
     }
 
     if (productsBody !== null) {

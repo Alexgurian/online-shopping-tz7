@@ -128,7 +128,7 @@ export function applyFilters(values) {
     const max = parseOptionalPrice(values.maxText);
 
     if (!isValidPriceValue(min) || !isValidPriceValue(max)) {
-        return { ok: false, message: "Цена должна быть неотрицательным числом. Проверьте поля «от» и «до»." };
+        return { ok: false, message: "Введите целую цену от нуля. Проверьте поля «от» и «до»." };
     }
 
     if (min !== null && max !== null && min > max) {
@@ -180,7 +180,7 @@ export function filterBySearch(list, query) {
     const lowerQuery = query.toLowerCase();
 
     for (let i = 0; i < list.length; i++) {
-        if (list[i].name.toLowerCase().includes(lowerQuery)) {
+        if (list[i].name.toLowerCase().includes(lowerQuery) || String(list[i].id) === query) {
             result.push(list[i]);
         }
     }
@@ -300,7 +300,63 @@ export function getCatalogView() {
     }
 
     const items = getVisibleItems();
-    return { available: true, error: error, items: items, count: items.length };
+    const active = getActiveProducts();
+    const filters = store.getCatalogFilters();
+    let emptyKind = "";
+
+    if (active.length === 0) {
+        emptyKind = "catalog";
+    } else if (items.length === 0) {
+        emptyKind = "query";
+    }
+
+    return {
+        available: true,
+        error: error,
+        items: items,
+        count: items.length,
+        emptyKind: emptyKind,
+        priceFiltered: filters.minPrice !== null || filters.maxPrice !== null
+    };
+}
+
+export function getPromoView(slideIndex) {
+    const ids = [7, 3, 1];
+    const offers = [];
+
+    for (let i = 0; i < ids.length; i++) {
+        const product = findActiveProduct(ids[i]);
+
+        if (product !== null) {
+            offers.push(product);
+        }
+    }
+
+    const filters = store.getCatalogFilters();
+    const filtersEmpty = filters.query === "" && filters.category === "all" &&
+        filters.minPrice === null && filters.maxPrice === null;
+    const visible = offers.length > 0 && filtersEmpty;
+    const total = offers.length;
+    let index = 0;
+
+    if (total > 0) {
+        const raw = Number.isFinite(slideIndex) ? Math.trunc(slideIndex) : 0;
+        index = ((raw % total) + total) % total;
+    }
+
+    let offer = null;
+
+    if (visible) {
+        const product = offers[index];
+        offer = {
+            id: product.id,
+            name: product.name,
+            description: product.description,
+            price: product.price
+        };
+    }
+
+    return { visible: visible, index: index, total: total, offer: offer };
 }
 
 export function getDetailsView() {

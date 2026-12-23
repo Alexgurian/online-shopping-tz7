@@ -1,4 +1,4 @@
-import { getCart, commitCart } from "./store.js";
+import { getCart, commitCart, getIsLoggedIn } from "./store.js";
 import { findProduct, findActiveProduct } from "./catalog.js";
 
 const UNAVAILABLE_WARNING = "В корзине есть недоступные товары (архив). Оформление заказа будет отклонено, пока вы не удалите их или не восстановите товар.";
@@ -162,6 +162,8 @@ export function buildCartView() {
         positions: cart.length,
         units: units,
         total: total,
+        empty: cart.length === 0,
+        loggedIn: getIsLoggedIn(),
         hasUnavailable: hasUnavailable,
         warning: hasUnavailable ? UNAVAILABLE_WARNING : "",
         lines: lines
