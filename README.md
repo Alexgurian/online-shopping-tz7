@@ -7,8 +7,11 @@
 
 Оформление и поведение интерфейса — «Полка» (как в ТЗ №6): шапка с поиском, промо-слайдер,
 карточки товаров с фотографиями (`products.png`) и кнопкой «В корзину», диалог товара,
-тост-уведомления, корзина с фото, пустые состояния. Разметка — `index.html`, стили — `style.css`,
-спрайт товаров — `products.png`.
+тост-уведомления, корзина с фото, пустые состояния. Разметка — `index.html` (из «Полки»,
+в неё добавлены только служебные `data-action` / `data-product-id` для делегирования),
+стили — `style.css` (перенесён из «Полки» с удалением 9 служебных CSS-комментариев — на вид
+и правила это не влияет, комментариев в файле нет), спрайт товаров — `products.png`
+(перенесён из «Полки» 1:1, без изменений).
 
 ## Запуск
 
@@ -30,6 +33,30 @@ python3 -m http.server 8000
 Пароля нет: вход только по учебному email (имитация). Профиль создаётся один раз при
 регистрации; повторная регистрация не перезаписывает сохранённый профиль. Выход и
 перезагрузка страницы выключают режим администратора и сбрасывают сессию.
+
+## Вход через Google (учебный)
+
+Реального OAuth, Google-скриптов и сетевых запросов нет — это демо-имитация, которая
+показывает кнопку стороннего входа без внешних зависимостей. Демо-аккаунт всегда один:
+**Алексей / `alexey.student.demo@gmail.com`**; сеть не используется, поэтому вход работает
+и без интернета.
+
+- кнопка `#google-signin` («Войти через Google») в блоке `#account-forms` (`index.html`,
+  раздел «Вход», `type="button"`, рядом подпись про учебный демо-вход);
+- обработчик в `js/main.js`: `attachHandlers()` → `onGoogleSignInClick()`;
+- `onGoogleSignInClick()` вызывает `signInWithGoogle()` из `js/account.js`
+  (`account.signInWithGoogle`);
+- `signInWithGoogle()` подставляет демо-профиль `{name: "Алексей",
+  email: "alexey.student.demo@gmail.com"}`, сохраняет его в `os_profile` (если
+  профиля не было; профиль с другим email не перезаписывает и возвращает ошибку),
+  включает сессию `setLoggedIn(true)` и загружает счета `loadBank()` (при отсутствии
+  `os_bank` появляются стартовые 10000 / 30000 / 0);
+- после успеха `main.js` вызывает `finishLogin()`: отрисовка кабинета/истории/банка,
+  переход в личный кабинет (или продолжение оформления, если вход запрошен из чекаута)
+  и тост «Добро пожаловать, Алексей!».
+
+Подробная цепочка шагов (§3) и проверка в DevTools (§4) — в
+`docs/workflow/online-shopping-tz7/FILES_AND_DB.md` §1, §3 и §4.
 
 ## Точка входа и порядок запуска
 
@@ -65,13 +92,20 @@ python3 -m http.server 8000
 | `js/store.js` | Единственное состояние приложения, загрузка и подтверждённая запись | `loadCatalog`, `loadOrderAdmin`, `loadCart`, `loadProfile`, `loadOrders`, `loadBank`, `commitProfile`, `commitCart`, `commitOrders`, `commitCatalog`, `commitOrderAdmin`, `commitBank`, `getProfile`, `getIsLoggedIn`, `getIsAdmin`, `canUseAdmin`, `getCart`, `getOrders`, `getOrdersError`, `getCatalog`, `getCatalogError`, `getOrderAdmin`, `getOrderAdminError`, `getBank`, `getBankError`, `getStorageError`, `getCatalogFilters`, `getSelectedId`, `getEditingProductId`, `getActiveAdminTab`, `setLoggedIn`, `setAdmin`, `setCatalogFilters`, `setSelectedId`, `setEditingProductId`, `setActiveAdminTab`, `setStorageError` |
 | `js/catalog.js` | Товары и категории в памяти, фильтры/поиск/сортировка, выбор товара, view-данные каталога | `findProduct`, `findActiveProduct`, `getActiveProducts`, `categoryExists`, `countProductsInCategory`, `cartHasProduct`, `orderNumbersWithProduct`, `ensureCategoryFilter`, `applyFilters`, `resetFilters`, `setSort`, `getByCategory`, `filterBySearch`, `filterByPrice`, `sortList`, `getVisibleItems`, `selectProduct`, `clearSelection`, `checkSelection`, `getCategoryFiltersView`, `getCatalogView`, `getDetailsView`, `getPromoView`, `copyCatalog` |
 | `js/cart.js` | Корзина: позиции, количество, сумма по текущему каталогу, `empty`/`loggedIn` для вида | `findPosition`, `addPosition`, `changeQuantity`, `removePosition`, `clearCart`, `buildCartView` |
-| `js/account.js` | Учебный профиль: регистрация, вход, выход, счётчики | `register`, `login`, `logout`, `countProfileOrders`, `buildAccountView` |
+| `js/account.js` | Учебный профиль: регистрация, вход, выход, счётчики; учебный вход через Google `signInWithGoogle()` (демо-профиль без сети/OAuth) | `register`, `login`, `signInWithGoogle`, `logout`, `countProfileOrders`, `buildAccountView` |
 | `js/orders.js` | Оформление заказа (гость → вход → продолжение), история, снимок позиций и сумм | `nextOrderId`, `findOrderById`, `findUnavailableCartProduct`, `getHistoryOrders`, `prepareCheckout`, `createOrder`, `buildCheckoutView` |
 | `js/bank.js` | Debit/Credit: пополнение, перевод, погашение, оплата заказа, признак оплаты | `isPaymentOperation`, `isOrderPaid`, `getOrderStatus`, `topUpDebit`, `transferCreditToDebit`, `repayDebitToCredit`, `payOrder`, `buildBankView` |
 | `js/admin.js` | Допуск в админ-режим, CRUD товаров и категорий, стадии заказов, view-данные админки | `canUseAdmin`, `enterAdminMode`, `resetAdminMode`, `getOrderStage`, `copyOrderAdminList`, `changeOrderStage`, `buildCategorySelectView`, `buildProductFormView`, `selectProductForEdit`, `readProductForm`, `submitProductForm`, `toggleProductArchive`, `deleteProduct`, `addCategory`, `renameCategory`, `deleteCategory`, `buildAdminView`, `buildAdminProductsView`, `buildAdminCategoriesView`, `buildAdminOrdersView` |
 | `js/analytics.js` | Аналитика продаж по оплаченным заказам и топ-5 товаров | `calculateAnalytics`, `buildAnalytics` |
 | `js/ui.js` | Весь DOM (разметка «Полки»): ссылки, отрисовка view-объектов, промо, диалог, сообщения, чтение полей; доменные операции не вызывает | `showView`, `showAdminTab`, `setMessage`, `showAdminMessage`, `showStorageError`, `showHistoryMessage`, `hideHistoryMessage`, `readInput`, `setInput`, `resetForm`, `resetFilterInputs`, `getCheckedPayment`, `getOrderFilters`, `getProductCategoryValue`, `isViewVisible`, `drawCategoryFilters`, `drawCatalog`, `drawPromo`, `drawDetails`, `drawCart`, `drawAccount`, `updateAuthStatus`, `drawHistory`, `drawCheckout`, `drawBank`, `drawAdminShell`, `drawAdminProducts`, `drawAdminCategories`, `drawAdminOrders`, `drawAnalytics`, `drawProductForm`, `drawProductCategorySelect` |
 | `js/main.js` | Точка входа: `init()`, `attachHandlers()`, навигация, обработчики действий; ничего не считает и не пишет в storage | экспортов нет |
+
+## За что отвечает каждый файл
+
+Полный разбор ролей всех файлов проекта (`index.html`, `style.css`, `products.png`,
+14 модулей `js/`, `old/`, `screenshots/`, отчёт, ZIP и служебные файлы
+`docs/workflow/online-shopping-tz7/`) с экспортами и импортами — в
+`docs/workflow/online-shopping-tz7/FILES_AND_DB.md` §2.
 
 ## Зависимости между модулями (import)
 
@@ -81,15 +115,15 @@ python3 -m http.server 8000
 - L1: `validators.js` → `constants`.
 - L2: `store.js` → `constants`, `validators`, `storage`.
 - L3:
-  - `catalog.js` → `constants`, `validators`, `store`, `format`;
-  - `cart.js` → `validators`, `store`, `catalog`;
+  - `catalog.js` → `validators`, `store`;
+  - `cart.js` → `store`, `catalog`;
   - `account.js` → `constants`, `validators`, `store`;
-  - `orders.js` → `constants`, `validators`, `store`, `catalog`, `cart`;
+  - `orders.js` → `constants`, `validators`, `store`, `catalog`, `cart`, `format`;
   - `bank.js` → `constants`, `validators`, `store`, `orders`, `format`;
   - `analytics.js` → `constants`, `store`, `bank`;
   - `admin.js` → `constants`, `validators`, `store`, `catalog`, `orders`, `bank`, `format`.
 - L4: `ui.js` → `format` (и только).
-- L5: `main.js` → все 13 модулей; `main.js` не импортируется никем.
+- L5: `main.js` → 10 модулей напрямую (`ui`, `store`, `catalog`, `cart`, `account`, `orders`, `bank`, `admin`, `analytics`, `validators`), `constants`/`format`/`storage` — транзитивно через них (достижимы все 14); `main.js` не импортируется никем.
 
 Правила: `localStorage` встречается только в `storage.js`; `ui.js` не импортирует доменные
 модули и `store`; `store.js` не импортирует доменные модули, `ui` и `main`; `constants`,
@@ -167,9 +201,9 @@ python3 -m http.server 8000
 `orders.prepareCheckout`; `handleCheckoutSubmit` → `orders.createOrder` (+
 `main.onCheckoutSubmit`); submit регистрации → `main.onRegisterSubmit` + `account.register`;
 submit входа → `main.onLoginSubmit` + `account.login`; submit оформления →
-`main.onCheckoutSubmit`; `#checkout-button` → `main.onCheckoutOpen`; `#back-to-cart` →
-`main.onBackToCart`; `#account-history` → `main.onAccountHistory`; `#account-bank` →
-`main.onAccountBank`; `#logout-button` → `main.onLogoutClick`.
+`main.onCheckoutSubmit`; `#checkout-button` → `main.onCheckoutClick`; `#back-to-cart` →
+`main.onBackToCartClick`; `#account-history` → `main.onAccountHistoryClick`; `#account-bank` →
+`main.onAccountBankClick`; `#logout-button` → `main.onLogoutClick`.
 
 ### Было в `old/analytics.js` (6)
 
@@ -224,8 +258,8 @@ submit входа → `main.onLoginSubmit` + `account.login`; submit оформ�
 `analytics.buildAnalytics`); submit `product-form` / click `product-edit-by-id` / `product-new` /
 change фильтров / submit `category-add-form` / admin tabs / `admin-enter` / `admin-exit` /
 `admin-lock-button` → `main` (`onProductFormSubmit`, `onProductEditById`, `onProductNew`,
-`onOrderFiltersChange`, `onCategoryAddSubmit`, `onAdminTabClick`, `onAdminEnter`, `onAdminExit`,
-`onAdminLockButton`); делегирование строк таблиц/категорий/стадий → `main`
+`onOrderFiltersChange`, `onCategoryAddSubmit`, `onAdminTabClick`, `onAdminEnterClick`,
+`onAdminExitClick`, `onAdminLockClick`); делегирование строк таблиц/категорий/стадий → `main`
 (`onProductsTableClick`, `onCategoriesListClick`, `onAdminOrdersClick`).
 
 ### Было в `old/script.js` (35)
@@ -234,32 +268,43 @@ change фильтров / submit `category-add-form` / admin tabs / `admin-enter
 `store` (сессия); DOM-ссылки (`upButton` … `addButton`, `navButtons`) → `ui`; `setMessage` →
 `ui.setMessage`; `showView` → `main.openView` (`ui.showView` + отрисовка); `refreshBuyerViews` →
 `main.refreshBuyerViews`; `readPrice` → `validators.parseOptionalPrice`; `priceIsValid` →
-`validators.isValidPriceValue`; `applyFilters` → `catalog.applyFilters` + `main.onApplyFilters`;
-`resetFilters` → `catalog.resetFilters` + `main.onResetFilters` + `ui.resetFilterInputs`; `clearSelection` → `catalog.clearSelection`; `selectProduct` →
+`validators.isValidPriceValue`; `applyFilters` → `catalog.applyFilters` + `main.onPricesSubmit`
+(submit формы `#prices`) и `main.onSearchSubmit` / `main.onSearchInput` (поиск по названию и ID);
+`resetFilters` → `catalog.resetFilters` + `main.onResetFilters` + `ui.resetFilterInputs`;
+`clearSelection` → `catalog.clearSelection`; `selectProduct` →
 `catalog.selectProduct`; `drawDetails` → `ui.drawDetails` (данные — `catalog.getDetailsView`);
-sort-up/sort-down click → `main.onSortUp` / `main.onSortDown` (+ `catalog.setSort`); `#apply` /
-`#reset` → `main.onApplyFilters` / `main.onResetFilters`; `#show-id` → `main.onShowId`;
-`#add-to-cart` → `main.onAddToCart`; `#clear-cart` → `main.onClearCart`; `navButtons` click →
-`main.onNavClick`; `#mini-cart-button` → `main.onMiniCart`; startup (`loadCatalog` …
+sort-up/sort-down click → `main.onSortChange` (`<select id="sort">`, + `catalog.setSort`); `#apply` /
+`#reset` → `main.onPricesSubmit` / `main.onResetFilters`; `#show-id` → `main.onSearchSubmit`
+(поиск по ID в поле `#search`, отдельной кнопки в «Полке» нет);
+`#add-to-cart` → `main.onAddToCartClick`; `#clear-cart` → `main.onClearCartClick`; `navButtons` click →
+`main.onNavClick`; полоса корзины (`#mini-cart-button` … `#mini-total`) → `main.openView("cart")`
+(в «Полке» заменена бейджем `#cart-badge` в навигации); startup (`loadCatalog` …
 `showStorageError`) → `main.init` + `store.load*` / `store.setStorageError`.
 
-## Совместимость данных: 6 ключей localStorage (без миграции)
+## JSON-база (localStorage): 6 ключей (без миграции)
 
-Форматы и имена ключей сохранены 1:1; миграция не выполняется.
+Отдельного файла БД нет: база — это `localStorage` браузера, 6 ключей `os_` со
+значениями в JSON. Единственное место работы с `localStorage` и JSON —
+`js/storage.js` (`readKey` / `writeKey`), остальные модули читают и пишут только
+через `js/store.js` (`load*` / `commit*`). Форматы и имена ключей сохранены 1:1;
+миграция не выполняется.
 
-| Ключ | Формат |
-|---|---|
-| `os_profile` | `{name, email}`; ключа нет → профиль не создаётся |
-| `os_cart` | `[{productId, quantity}]`; ключа нет → `[]` |
-| `os_orders` | `[{id, createdAt, userEmail, items:[{productId, name, price, quantity}], total, paymentMethod, status}]`; ключа нет → `[]` |
-| `os_catalog` | `{products:[{id, name, category, price, description, isArchived}], categories:[...], nextProductId}`; ключа нет → 9 начальных товаров, 3 категории, `nextProductId: 10`, значение записывается |
-| `os_order_admin` | `[{orderId, fulfillmentStatus}]`; ключа нет → `[]` без записи |
-| `os_bank` | `{userEmail, debitBalance, creditLimit, creditDebt, transactions:[...]}`; ключа нет при наличии профиля → Debit 10000, лимит 30000, долг 0, значение записывается |
+| Ключ | Формат | Кто читает / пишет |
+|---|---|---|
+| `os_profile` | `{name, email}`; ключа нет → профиль не создаётся | `store.loadProfile` / `store.commitProfile` (вызывают `account.register`, `account.signInWithGoogle`) |
+| `os_cart` | `[{productId, quantity}]`; ключа нет → `[]` | `store.loadCart` / `store.commitCart` (вызывают `cart.*`, `orders.createOrder`) |
+| `os_orders` | `[{id, createdAt, userEmail, items:[{productId, name, price, quantity}], total, paymentMethod, status}]`; ключа нет → `[]` | `store.loadOrders` / `store.commitOrders` (пишет `orders.createOrder`) |
+| `os_catalog` | `{products:[{id, name, category, price, description, isArchived}], categories:[...], nextProductId}`; ключа нет → 9 начальных товаров, 3 категории, `nextProductId: 10`, значение записывается | `store.loadCatalog` / `store.commitCatalog` (пишут функции `admin.*`) |
+| `os_order_admin` | `[{orderId, fulfillmentStatus}]`; ключа нет → `[]` без записи | `store.loadOrderAdmin` / `store.commitOrderAdmin` (пишет `admin.changeOrderStage`) |
+| `os_bank` | `{userEmail, debitBalance, creditLimit, creditDebt, transactions:[{id, createdAt, type, amount, interest, orderId, debitAfter, debtAfter}]}`; ключа нет при наличии профиля → Debit 10000, лимит 30000, долг 0, значение записывается | `store.loadBank` / `store.commitBank` (пишут `bank.topUpDebit`, `transferCreditToDebit`, `repayDebitToCredit`, `payOrder`) |
 
 Повреждённые значения не перезаписываются: показывается сообщение об ошибке, а изменения
 каталога/заказов/стадий/счетов блокируются, чтобы не потерять данные. Сессионные значения
 (`isLoggedIn`, `isAdmin`, `editingProductId`, `activeAdminTab`, фильтры, `selectedId`) в
-`localStorage` не пишутся и сбрасываются перезагрузкой страницы.
+`localStorage` не пишутся и сбрасываются перезагрузкой страницы. Стартовые счета
+повторно не выдаются (только при отсутствии `os_bank`), `products: []` — валидный
+пустой каталог. Схема ключей, правила и проверка в DevTools — в
+`docs/workflow/online-shopping-tz7/FILES_AND_DB.md` §1 и §4.
 
 ## Папка `old/`
 
@@ -281,4 +326,6 @@ sort-up/sort-down click → `main.onSortUp` / `main.onSortDown` (+ `catalog.setS
    контейнеры. Разметка, стили и спрайт товаров взяты из версии «Полка» (ТЗ №6(1)): карточки
    с фото и «В корзину», промо-слайдер, диалог товара, тост, счётчик-число, пустые состояния.
    В разметку добавлены только служебные `data-action`/`data-product-id` для делегирования;
-   `old/` остаётся резервной версией без подключения.
+   `style.css` перенесён из «Полки» с удалением 9 служебных CSS-комментариев (на вид и
+   правила не влияет), `products.png` — 1:1 без изменений; `old/` остаётся резервной версией
+   без подключения.

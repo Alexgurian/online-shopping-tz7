@@ -83,6 +83,36 @@ export function login(emailRaw) {
     return { ok: true, message: "" };
 }
 
+export function signInWithGoogle() {
+    const GOOGLE_DEMO_ACCOUNT = { name: "Алексей", email: "alexey.student.demo@gmail.com" };
+    const current = getProfile();
+
+    if (current !== null && current.email !== GOOGLE_DEMO_ACCOUNT.email) {
+        return {
+            ok: false,
+            message: "Профиль уже создан с другим email. Вход через Google доступен для учебного аккаунта " + GOOGLE_DEMO_ACCOUNT.email + ".",
+            storageFailed: false
+        };
+    }
+
+    if (current === null) {
+        const error = commitProfile({ name: GOOGLE_DEMO_ACCOUNT.name, email: GOOGLE_DEMO_ACCOUNT.email });
+
+        if (error !== "") {
+            return {
+                ok: false,
+                message: "Не удалось сохранить профиль Google в браузере.",
+                storageFailed: true
+            };
+        }
+    }
+
+    setLoggedIn(true);
+    loadBank();
+
+    return { ok: true, message: "", storageFailed: false };
+}
+
 export function logout() {
     setLoggedIn(false);
 }

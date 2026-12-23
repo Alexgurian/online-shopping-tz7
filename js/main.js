@@ -72,6 +72,7 @@ import {
     register,
     login,
     logout,
+    signInWithGoogle,
     buildAccountView
 } from "./account.js";
 import {
@@ -130,6 +131,7 @@ const clearCartButton = document.querySelector("#clear-cart");
 const registerForm = document.querySelector("#register-form");
 const registerEmailInput = document.querySelector("#register-email");
 const loginForm = document.querySelector("#login-form");
+const googleSignInButton = document.querySelector("#google-signin");
 const logoutButton = document.querySelector("#logout-button");
 const accountHistoryButton = document.querySelector("#account-history");
 const accountBankButton = document.querySelector("#account-bank");
@@ -745,6 +747,24 @@ function onLoginSubmit(event) {
     finishLogin();
 }
 
+function onGoogleSignInClick() {
+    const result = signInWithGoogle();
+
+    if (!result.ok) {
+        if (result.storageFailed) {
+            showStorageError(getStorageError());
+        }
+
+        setMessage("#login-message", result.message);
+        return;
+    }
+
+    setMessage("#register-message", "");
+    setMessage("#login-message", "");
+    showStorageError(getStorageError());
+    finishLogin();
+}
+
 function onLogoutClick() {
     logout();
     setMessage("#register-message", "");
@@ -1156,6 +1176,10 @@ function attachHandlers() {
 
     if (loginForm !== null) {
         loginForm.addEventListener("submit", onLoginSubmit);
+    }
+
+    if (googleSignInButton !== null) {
+        googleSignInButton.addEventListener("click", onGoogleSignInClick);
     }
 
     if (logoutButton !== null) {

@@ -91,6 +91,10 @@ export function parseOptionalPrice(text) {
         return null;
     }
 
+    if (!isDigitsOnly(value)) {
+        return NaN;
+    }
+
     return Number(value);
 }
 

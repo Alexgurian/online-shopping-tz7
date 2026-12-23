@@ -1,5 +1,3 @@
-/* Полка — оформление магазина */
-
 :root {
     color-scheme: light;
     --paper: #F7F8FC;
@@ -88,7 +86,6 @@ a:focus-visible {
     padding: 0 clamp(16px, 3vw, 32px) 56px;
 }
 
-/* Panels, headings, controls, and feedback */
 .panel {
     min-width: 0;
     margin: 0 0 16px;
@@ -309,7 +306,6 @@ button.active {
     text-align: center;
 }
 
-/* Cart, account, checkout, and order history */
 #cart {
     min-height: 46px;
 }
@@ -704,7 +700,6 @@ button.active {
     margin-top: 10px;
 }
 
-/* Bank: balances, compact forms, and statement rows */
 .bank-guest {
     padding: 20px;
     border: 1px dashed var(--line-strong);
@@ -877,7 +872,6 @@ button.active {
     overflow-wrap: anywhere;
 }
 
-/* Admin: tabs, padded panels, ledger tables, categories, orders, KPI strip */
 #admin-app {
     min-width: 0;
 }
@@ -1270,7 +1264,6 @@ button.active {
     border: 0;
 }
 
-/* Responsive layout: local table scroll only, never page overflow */
 @media (max-width: 920px) {
     .columns,
     .checkout-grid {
@@ -1298,8 +1291,6 @@ button.active {
     .wrap {
         padding-bottom: calc(36px + env(safe-area-inset-bottom));
     }
-
-
 
     .panel,
     #admin-app .panel {
@@ -1455,8 +1446,6 @@ button.active {
     }
 }
 
-
-/* Шапка и поиск */
 .wrap { max-width: 1280px; }
 .app-bar, .app-bar nav, .catalog-title, .buy, .slider, #category-filters {
     display: flex;
@@ -1551,7 +1540,6 @@ button.active {
     border-radius: 20px;
 }
 
-/* Витрина */
 #promo {
     position: relative;
     isolation: isolate;
@@ -1655,7 +1643,6 @@ h1 {
 #prices .field { flex: 0 1 135px; }
 #filter-message { margin-bottom: 14px; }
 
-/* Один квадратный файл с девятью фотографиями */
 .photo, .placeholder {
     display: block;
     width: 100%;
