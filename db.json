@@ -1,0 +1,89 @@
+{
+  "os_profile": null,
+  "os_cart": [],
+  "os_orders": [],
+  "os_catalog": {
+    "products": [
+      {
+        "id": 1,
+        "name": "Ноутбук",
+        "category": "Электроника",
+        "price": 85000,
+        "description": "14-дюймовый ноутбук для учёбы и работы.",
+        "isArchived": false
+      },
+      {
+        "id": 2,
+        "name": "Футболка",
+        "category": "Одежда",
+        "price": 1500,
+        "description": "Хлопковая футболка, размеры S–XL.",
+        "isArchived": false
+      },
+      {
+        "id": 3,
+        "name": "Чайник",
+        "category": "Дом",
+        "price": 2800,
+        "description": "Электрический чайник на 1,7 литра.",
+        "isArchived": false
+      },
+      {
+        "id": 4,
+        "name": "Телефон",
+        "category": "Электроника",
+        "price": 35000,
+        "description": "Смартфон с экраном 6,1 дюйма.",
+        "isArchived": false
+      },
+      {
+        "id": 5,
+        "name": "Куртка",
+        "category": "Одежда",
+        "price": 6200,
+        "description": "Демисезонная куртка с капюшоном.",
+        "isArchived": false
+      },
+      {
+        "id": 6,
+        "name": "Настольная лампа",
+        "category": "Дом",
+        "price": 3900,
+        "description": "Лампа с регулировкой яркости.",
+        "isArchived": false
+      },
+      {
+        "id": 7,
+        "name": "Наушники",
+        "category": "Электроника",
+        "price": 4500,
+        "description": "Беспроводные наушники, до 20 часов работы.",
+        "isArchived": false
+      },
+      {
+        "id": 8,
+        "name": "Джинсы",
+        "category": "Одежда",
+        "price": 3200,
+        "description": "Прямые джинсы, размеры 28–36.",
+        "isArchived": false
+      },
+      {
+        "id": 9,
+        "name": "Кружка",
+        "category": "Дом",
+        "price": 650,
+        "description": "Керамическая кружка на 350 мл.",
+        "isArchived": false
+      }
+    ],
+    "categories": [
+      "Электроника",
+      "Одежда",
+      "Дом"
+    ],
+    "nextProductId": 10
+  },
+  "os_order_admin": [],
+  "os_bank": null
+}
