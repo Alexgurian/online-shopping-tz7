@@ -44,6 +44,7 @@ import {
     getIsLoggedIn,
     getSelectedId,
     getEditingProductId,
+    getOrderAdminError,
     setEditingProductId,
     setActiveAdminTab,
     setCatalogFilters,
@@ -105,7 +106,8 @@ import {
     addCategory,
     renameCategory,
     deleteCategory,
-    changeOrderStage
+    changeOrderStage,
+    getOrderStage
 } from "./admin.js";
 import { buildAnalytics } from "./analytics.js";
 import { parsePositiveIdText, isDigitsOnly } from "./validators.js";
@@ -275,7 +277,9 @@ function renderHistoryView() {
     for (let i = 0; i < ownOrders.length; i++) {
         items.push({
             order: ownOrders[i],
-            status: getOrderStatus(ownOrders[i].id)
+            status: getOrderStatus(ownOrders[i].id),
+            stage: getOrderStage(ownOrders[i].id),
+            stageVisible: getOrderAdminError() === ""
         });
     }
 
@@ -607,7 +611,12 @@ function onCartClick(event) {
 }
 
 function onClearCartClick() {
-    clearCart();
+    const error = clearCart();
+
+    if (error === "") {
+        notify("Корзина очищена");
+    }
+
     showStorageError(getStorageError());
     setMessage("#cart-message", "");
     renderCartView();

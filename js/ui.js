@@ -1,4 +1,4 @@
-import { priceText, formatOrderDate, formatAverage, bankTypeTitle } from "./format.js";
+import { priceText, formatOrderDate, formatAverage, bankTypeTitle, fulfillmentTitle } from "./format.js";
 
 const categoryFilters = document.querySelector("#category-filters");
 const catalogBox = document.querySelector("#catalog");
@@ -240,6 +240,10 @@ function makeOrderCard(item) {
     head.appendChild(el("strong", "order-number", "Заказ №" + order.id));
     head.appendChild(el("span", status === "DEMO_PAID" ? "order-status paid" : "order-status", status));
     card.appendChild(head);
+
+    if (item.stageVisible === true) {
+        head.appendChild(el("span", "stage-badge", fulfillmentTitle(item.stage)));
+    }
 
     card.appendChild(el("p", "order-meta", formatOrderDate(order.createdAt) + " • Оплата: " + order.paymentMethod));
 
